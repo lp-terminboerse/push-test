@@ -1,15 +1,17 @@
-importScripts("config.js", "gemeinsam.js");
+// Web v0.1.1
+importScripts("config.js?v=0.1.1", "gemeinsam.js?v=0.1.1");
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(clients.claim()));
 
 self.addEventListener("push", e => {
+  const um = Date.now();
   let d = {};
   try { d = e.data.json(); } catch (x) { /* ohne Inhalt trotzdem anzeigen */ }
   e.waitUntil(Promise.all([
     self.registration.showNotification(d.titel || "TEST: LP Terminbörse", {
       body: d.text || "Nur ein Test. Bitte antippen.", tag: d.id || "test", icon: "icon-192.png", badge: "badge.png", lang: "de", data: { id: d.id, typ: d.typ }
     }),
-    d.id ? quittung(d.id, "angekommen").then(ok => ok && nachreichen()).catch(() => {}) : null
+    d.id ? quittung(d.id, "angekommen", um).then(ok => ok && nachreichen()).catch(() => {}) : null
   ]));
 });
 
